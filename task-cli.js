@@ -39,4 +39,99 @@ list-done -> list all tasks that are done.
 list-not-done -> list all tasks which are not done.
 list-in-progress -> list all the tasks which are in progress.
 
+! {
+!     Id 
+!     Task 
+!     Status
+! }
+
 */
+import path from "path";
+import fs from "fs";
+import { setGlobalDispatcher } from "undici-types";
+
+const welcomeMsg = "Welcome to task manager";
+const operation = process.argv[2] ?? "Default";
+const params = process.argv[3] ?? "Default";
+const PATH_JSON = "./Tasks.json";
+
+function readTasks() {
+  try {
+    const tasks = fs.readFileSync(PATH_JSON, "utf-8");
+    return JSON.parse(tasks);
+  } catch (err) {
+    console.log(err.message);
+    return [];
+  }
+}
+
+function writeTask(task) {
+  try {
+    const tasks = fs.writeFileSync(PATH_JSON, JSON.stringify(task, null, 2));
+    return;
+  } catch (err) {
+    console.log(err.message);
+    return "error";
+  }
+}
+
+function printList() {
+  const tasks = readTasks();
+
+  if (tasks === "error") {
+    console.log("ERROR occurred");
+    return "error";
+  } else {
+    console.log("\n----- Current Tasks ------\n");
+
+    tasks.forEach((task) => {
+      console.log(`[ID : ${task.Id}] - ${task.Task} - Status : ${t.Status}`);
+    });
+  }
+}
+
+if (operation === "Default") {
+  // default case - 1. show list of tasks.
+  printList();
+} else if (operation === "add") {
+  const task = {};
+
+  const Name = process.argv[4];
+  const status = process.argv[5];
+
+  task.Id = params;
+  task.Task = Name;
+  task.Status = status ?? "not-done";
+
+  writeTask(task);
+} else if (operation === "update") {
+  const name = process.argv[4]; // task name
+  //TODO search for task with same id.
+  const tasks = readTasks();
+
+  if (tasks == "error") {
+    console.error(`Error: Task ID ${targetId} not found.`);
+  } else {
+    const tindex = tasks.findIndex((task) => task.Id === params);
+
+    if (tindex !== -1) {
+      tasks[tindex].Name = name;
+    } else {
+      console.error(`Error: Task ID ${targetId} not found.`);
+    }
+  }
+} else if (operation === "delete") {
+  const tasks = readTasks();
+
+  if (tasks == "error") {
+    console.error(`Error: Task ID ${targetId} not found.`);
+  } else {
+    const tindex = tasks.findIndex((task) => task.Id === params);
+
+    if (tindex !== -1) {
+      tasks.splice(tindex, 1);
+    } else {
+      console.error(`Error: Task ID ${targetId} not found.`);
+    }
+  }
+}
