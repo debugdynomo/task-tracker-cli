@@ -33,6 +33,34 @@
 
 // console.log("Welcome to Task Tracker CLI 🚀");
 
+//? SUPPORTED COMMANDS
+
+/*
+
+add "task description"
+update <task id> "new description"
+delete <task id>
+
+mark-in-progress <task id>
+mark-done <task id>
+
+list
+list done
+list todo
+list in-progress
+
+! TASK OBJECT STRUCTURE
+
+! {
+!   id,
+!   description,
+!   status,
+!   createdAt,
+!   updatedAt
+! }
+
+*/
+
 import fs from "fs";
 
 const pathJson = "./tasks.json";
