@@ -1,216 +1,310 @@
 //? TASK TRACKER PROJECT ROADMAP
 
 //! LEVEL 1: THE FOUNDATION
-//* [ ] Setup: Create project folder and main script file.
-//* [ ] Argument Handling: Capture and print command-line arguments.
-//* [ ] File Initialization: Create tasks.json with "[]" if it doesn't exist.
+//* [x] Setup: Create project folder and main script file.
+//* [x] Argument Handling: Capture and print command-line arguments.
+//* [x] File Initialization: Create tasks.json with "[]" if it doesn't exist.
 
 //! LEVEL 2: CREATE & READ
-//* [ ] Add Task: Logic to create a task object with ID, Description, Status, and Timestamps.
-//* [ ] Save Task: Write the task object into the JSON file.
-//* [ ] List All: Read JSON and display all tasks in a readable format.
-//* [ ] List by Status: Filter tasks by 'todo', 'in-progress', or 'done'.
+//* [x] Add Task: Logic to create a task object with ID, Description, Status, and Timestamps.
+//* [x] Save Task: Write the task object into the JSON file.
+//* [x] List All: Read JSON and display all tasks in a readable format.
+//* [x] List by Status: Filter tasks by 'todo', 'in-progress', or 'done'.
 
 //! LEVEL 3: UPDATE & DELETE
-//* [ ] Update Description: Find a task by ID and change its description + updatedAt.
-//* [ ] Mark Status: Commands to change status to 'in-progress' or 'done'.
-//* [ ] Delete Task: Remove a task from the list by ID and save the file.
+//* [x] Update Description: Find a task by ID and change description + updatedAt.
+//* [x] Mark Status: Commands to change status to 'in-progress' or 'done'.
+//* [x] Delete Task: Remove a task from the list by ID and save the file.
 
 //! LEVEL 4: POLISH & EDGE CASES
-//* [ ] Validation: Handle missing descriptions or non-existent IDs.
-//* [ ] Help Menu: Show valid commands if the user enters something wrong.
-//* [ ] Formatting: Ensure the output is clean (e.g., using tables or clear spacing).
+//* [x] Validation: Handle missing descriptions or non-existent IDs.
+//* [x] Help Menu: Show valid commands if the user enters something wrong.
+//* [x] Formatting: Ensure the output is clean and readable.
+//* [x] Timestamp Support: Add createdAt and updatedAt fields.
+//* [x] Auto ID Generation: Automatically generate unique task IDs.
+//* [x] JSON Validation: Reset file if JSON becomes corrupted.
 
-// console.log("Welcome !!");
+//! BONUS FEATURES
+//* [ ] Clear all tasks command.
+//* [ ] Search tasks by keyword.
+//* [ ] Sort tasks by date/status.
+//* [ ] Add colored terminal output.
+//* [ ] Split project into modules/files.
 
-//? 1 - to take input from the user
+// console.log("Welcome to Task Tracker CLI 🚀");
 
-/*
-
-add <task name> ✅
-update <task id> ✅
-delete <task id> ✅
-
-mark-in-progress <task id> ✅
-mark-done <task id> ✅
-
-list -> list all the task with id,name,status. ✅
-list-done -> list all tasks that are done. ✅
-list-not-done -> list all tasks which are not done. ✅
-list-in-progress -> list all the tasks which are in progress. ✅
-
-! {
-!     Id 
-!     Task 
-!     Status
-! }
-
-*/
 import fs from "fs";
 
-const welcomeMsg = "Welcome to task manager";
-const operation = process.argv[2] ?? "";
-const param = process.argv[3] ?? "";
-const PATH_JSON = "./Tasks.json";
+const pathJson = "./tasks.json";
 
-if (!fs.existsSync(PATH_JSON)) {
-  // automatically creates a file if doesn't exist
-  fs.writeFileSync(PATH_JSON, "[]"); // fills empty array
+const operation = process.argv[2];
+const arg1 = process.argv[3];
+const arg2 = process.argv.slice(4).join(" "); // taking description
+
+const STATUS = {
+  TODO: "todo",
+  IN_PROGRESS: "in-progress",
+  DONE: "done",
+};
+
+// =========================
+// File Initialization
+// =========================
+
+if (!fs.existsSync(pathJson)) {
+  fs.writeFileSync(pathJson, "[]");
 }
 
-const intialRun = () => {
-  const tasks = readTasks();
-  if (tasks.length === "") {
-    fs.writeFileSync(PATH_JSON, "[]");
+function initializeFile() {
+  try {
+    // create file if missing
+    if (!fs.existsSync(pathJson)) {
+      fs.writeFileSync(pathJson, "[]");
+      return;
+    }
+
+    // read existing content
+    const data = fs.readFileSync(pathJson, "utf-8");
+
+    // empty or whitespace file
+    if (!data.trim()) {
+      fs.writeFileSync(pathJson, "[]");
+      return;
+    }
+
+    // validate JSON
+    JSON.parse(data);
+  } catch (err) {
+    console.log("Invalid JSON. Resetting file...");
+    fs.writeFileSync(pathJson, "[]");
   }
-};
-intialRun(); // this make sure the file contains [] before any operation.
+}
+
+initializeFile();
+
+// =========================
+// Helper Functions
+// =========================
 
 function readTasks() {
   try {
-    const tasks = fs.readFileSync(PATH_JSON, "utf-8");
-    return JSON.parse(tasks);
+    const data = fs.readFileSync(pathJson, "utf-8");
+
+    if (!data.trim()) {
+      return [];
+    }
+
+    return JSON.parse(data);
   } catch (err) {
-    console.log(err.message);
+    console.error("Error reading tasks:", err.message);
     return [];
   }
 }
 
 function writeTasks(tasks) {
   try {
-    fs.writeFileSync(PATH_JSON, JSON.stringify(tasks, null, 2));
+    fs.writeFileSync(pathJson, JSON.stringify(tasks, null, 2));
   } catch (err) {
-    console.log(err.message);
+    console.error("Error writing tasks:", err.message);
   }
 }
 
-function printList(flag) {
-  const tasks = readTasks();
-
+function generateId(tasks) {
   if (tasks.length === 0) {
-    console.error("No Tasks!");
-    return "error";
-  } else {
-    if (flag === "all") {
-      console.log("\n----- Current Tasks ------\n");
-
-      tasks.forEach((task) => {
-        console.log(
-          `[ID : ${task.Id}] - ${task.Task} - Status : ${task.Status}`,
-        );
-      });
-    } else if (flag === "done") {
-      console.log("\n----- Completed Tasks ------\n");
-
-      tasks.forEach((task) => {
-        if (task.Status === "done") {
-          console.log(
-            `[ID : ${task.Id}] - ${task.Task} - Status : ${task.Status}`,
-          );
-        }
-      });
-    } else if (flag === "not-done") {
-      console.log("\n----- Tasks not-done ------\n");
-
-      tasks.forEach((task) => {
-        if (task.Status === "not-done") {
-          console.log(
-            `[ID : ${task.Id}] - ${task.Task} - Status : ${task.Status}`,
-          );
-        }
-      });
-    } else if (flag === "progress") {
-      console.log("\n----- Tasks in-progress ------\n");
-
-      tasks.forEach((task) => {
-        if (task.Status === "progress") {
-          console.log(
-            `[ID : ${task.Id}] - ${task.Task} - Status : ${task.Status}`,
-          );
-        }
-      });
-    }
-  }
-}
-
-function updateStatus(status) {
-  const tasks = readTasks();
-
-  if (tasks.length === 0) {
-    console.error(`Error: Task ID ${param} not found.`);
-  } else {
-    const tindex = tasks.findIndex((task) => task.Id === param);
-
-    if (tindex !== -1) {
-      tasks[tindex].Status = status;
-    } else {
-      console.error(`Error: Task ID ${param} not found.`);
-    }
+    return 1;
   }
 
-  writeTasks(tasks);
+  return tasks[tasks.length - 1].id + 1;
 }
 
-if (operation === "") {
-  //  case - 1. show list of tasks.
-  printList("all");
-} else if (operation === "add") {
+function findTaskIndex(tasks, id) {
+  return tasks.findIndex((task) => task.id === id);
+}
+
+function printTask(task) {
+  console.log("----------------------------------------");
+  console.log(`ID: ${task.id}`);
+  console.log(`Task: ${task.description}`);
+  console.log(`Status: ${task.status}`);
+  console.log(`Created: ${task.createdAt}`);
+  console.log(`Updated: ${task.updatedAt}`);
+  console.log("----------------------------------------");
+}
+
+function showHelp() {
+  console.log(`
+Usage:
+
+node index.js add "Task description"
+node index.js update <id> "New description"
+node index.js delete <id>
+
+node index.js mark-in-progress <id>
+node index.js mark-done <id>
+
+node index.js list
+node index.js list done
+node index.js list todo
+node index.js list in-progress
+`);
+}
+
+// =========================
+// ADD TASK
+// =========================
+
+function addTask(description) {
+  if (!description) {
+    console.log("Please provide a task description.");
+    return;
+  }
+
   const tasks = readTasks();
-  const task = {};
 
-  const Name = process.argv[4];
-  const status = process.argv[5];
+  const now = new Date().toISOString();
 
-  task.Id = param;
-  task.Task = Name;
-  task.Status = status ?? "not-done";
+  const task = {
+    id: generateId(tasks),
+    description,
+    status: STATUS.TODO,
+    createdAt: now,
+    updatedAt: now,
+  };
 
   tasks.push(task);
 
   writeTasks(tasks);
-} else if (operation === "update") {
-  const name = process.argv[4]; // task name
+
+  console.log(`Task added successfully (ID: ${task.id})`);
+}
+
+// =========================
+// UPDATE TASK
+// =========================
+
+function updateTask(id, description) {
+  if (!description) {
+    console.log("Please provide updated description.");
+    return;
+  }
+
+  const tasks = readTasks();
+
+  const index = findTaskIndex(tasks, id);
+
+  if (index === -1) {
+    console.log(`Task with ID ${id} not found.`);
+    return;
+  }
+
+  tasks[index].description = description;
+  tasks[index].updatedAt = new Date().toISOString();
+
+  writeTasks(tasks);
+
+  console.log("Task updated successfully.");
+}
+
+// =========================
+// DELETE TASK
+// =========================
+
+function deleteTask(id) {
+  const tasks = readTasks();
+
+  const index = findTaskIndex(tasks, id);
+
+  if (index === -1) {
+    console.log(`Task with ID ${id} not found.`);
+    return;
+  }
+
+  tasks.splice(index, 1);
+
+  writeTasks(tasks);
+
+  console.log("Task deleted successfully.");
+}
+
+// =========================
+// UPDATE STATUS
+// =========================
+
+function updateStatus(id, status) {
+  const tasks = readTasks();
+
+  const index = findTaskIndex(tasks, id);
+
+  if (index === -1) {
+    console.log(`Task with ID ${id} not found.`);
+    return;
+  }
+
+  tasks[index].status = status;
+  tasks[index].updatedAt = new Date().toISOString();
+
+  writeTasks(tasks);
+
+  console.log(`Task marked as ${status}.`);
+}
+
+// =========================
+// LIST TASKS
+// =========================
+
+function listTasks(filter = "all") {
   const tasks = readTasks();
 
   if (tasks.length === 0) {
-    console.error(`Error: Task ID ${param} not found.`);
-  } else {
-    const tindex = tasks.findIndex((task) => task.Id === param);
-
-    if (tindex !== -1) {
-      tasks[tindex].Task = name;
-    } else {
-      console.error(`Error: Task ID ${param} not found.`);
-    }
+    console.log("No tasks found.");
+    return;
   }
 
-  writeTasks(tasks);
-} else if (operation === "delete") {
-  const tasks = readTasks();
+  let filteredTasks = tasks;
 
-  if (tasks.length === 0) {
-    console.error(`Error: Task ID ${param} not found.`);
-  } else {
-    const tindex = tasks.findIndex((task) => task.Id === param);
-
-    if (tindex !== -1) {
-      tasks.splice(tindex, 1);
-    } else {
-      console.error(`Error: Task ID ${param} not found.`);
-    }
+  if (filter !== "all") {
+    filteredTasks = tasks.filter((task) => task.status === filter);
   }
 
-  writeTasks(tasks);
-} else if (operation === "mark-in-progress") {
-  updateStatus("progress");
-} else if (operation === "mark-done") {
-  updateStatus("done");
-} else if (operation === "list") {
-  printList("all");
-} else if (operation === "list-done") {
-  printList("done");
-} else if (operation === "list-not-done") {
-  printList("not-done");
-} else if (operation === "list-in-progress") {
-  printList("progress");
+  if (filteredTasks.length === 0) {
+    console.log("No matching tasks found.");
+    return;
+  }
+
+  filteredTasks.forEach((task) => {
+    printTask(task);
+  });
+}
+
+// =========================
+// COMMAND HANDLER
+// =========================
+
+switch (operation) {
+  case "add":
+    addTask(arg1);
+    break;
+
+  case "update":
+    updateTask(Number(arg1), arg2);
+    break;
+
+  case "delete":
+    deleteTask(Number(arg1));
+    break;
+
+  case "mark-in-progress":
+    updateStatus(Number(arg1), STATUS.IN_PROGRESS);
+    break;
+
+  case "mark-done":
+    updateStatus(Number(arg1), STATUS.DONE);
+    break;
+
+  case "list":
+    listTasks(arg1 || "all");
+    break;
+
+  default:
+    showHelp();
 }

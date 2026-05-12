@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "description": "Buy groceries",
+    "status": "todo",
+    "createdAt": "2026-05-12T09:00:00.000Z",
+    "updatedAt": "2026-05-12T09:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "description": "Complete Node.js CLI project",
+    "status": "in-progress",
+    "createdAt": "2026-05-12T09:15:00.000Z",
+    "updatedAt": "2026-05-12T10:30:00.000Z"
+  },
+  {
+    "id": 3,
+    "description": "Read about async await",
+    "status": "done",
+    "createdAt": "2026-05-11T18:00:00.000Z",
+    "updatedAt": "2026-05-11T20:00:00.000Z"
+  },
+  {
+    "id": 4,
+    "description": "Push latest commits to GitHub",
+    "status": "todo",
+    "createdAt": "2026-05-12T11:00:00.000Z",
+    "updatedAt": "2026-05-12T11:00:00.000Z"
+  },
+  {
+    "id": 5,
+    "description": "Practice dynamic programming problems",
+    "status": "in-progress",
+    "createdAt": "2026-05-10T07:30:00.000Z",
+    "updatedAt": "2026-05-12T08:45:00.000Z"
+  },
+  {
+    "id": 6,
+    "description": "Watch computer networks playlist",
+    "status": "done",
+    "createdAt": "2026-05-09T14:00:00.000Z",
+    "updatedAt": "2026-05-09T17:20:00.000Z"
+  },
+  {
+    "id": 7,
+    "description": "Refactor task tracker helper functions",
+    "status": "todo",
+    "createdAt": "2026-05-12T12:00:00.000Z",
+    "updatedAt": "2026-05-12T12:00:00.000Z"
+  }
+]
