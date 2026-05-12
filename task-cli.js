@@ -48,12 +48,21 @@ list-in-progress -> list all the tasks which are in progress.
 */
 import path from "path";
 import fs from "fs";
-import { setGlobalDispatcher } from "undici-types";
 
 const welcomeMsg = "Welcome to task manager";
 const operation = process.argv[2] ?? "Default";
 const params = process.argv[3] ?? "Default";
 const PATH_JSON = "./Tasks.json";
+
+if (!fs.existsSync(PATH_JSON)) {
+  // automatically creates a file if doesn't exist
+  fs.writeFileSync(PATH_JSON, "[]"); // fills empty array
+}
+
+const intialRun = () => {
+  fs.writeFileSync(PATH_JSON, "[]");
+};
+intialRun(); // this make sure the file contains [] before any operations.
 
 function readTasks() {
   try {
@@ -66,13 +75,8 @@ function readTasks() {
 }
 
 function writeTask(task) {
-  try {
-    const tasks = fs.writeFileSync(PATH_JSON, JSON.stringify(task, null, 2));
-    return;
-  } catch (err) {
-    console.log(err.message);
-    return "error";
-  }
+  const tasks = readTasks();
+  tasks.push(task);
 }
 
 function printList() {
